@@ -30,6 +30,9 @@ func main() {
 	case 1:
 		part1();
 		return;
+	case 2:
+		part2();
+		return;
 	}
 
 	usage(fmt.Sprintf("unknown part #%d", i));
