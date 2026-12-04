@@ -64,24 +64,22 @@ func simplify(instruction, barcode string) string {
 			continue
 		}
 
-		//for range len(proposal) {
-		  fmt.Printf(" -> %s", string(proposal))
-			if check(proposal, barcode) {
-				// this proposal works, can it be simplified?
-				proposal = []rune(simplify(string(proposal), barcode))
+		// fmt.Printf(" -> %s", string(proposal))
+		if check(proposal, barcode) {
+			// this proposal works, can it be simplified?
+			proposal = []rune(simplify(string(proposal), barcode))
 
-				if len(proposal) < len(rv) {
-					rv = string(proposal);
-					fmt.Print(" accepted!")
-				} else {
-					fmt.Printf(" -> longer than prior solution %s", rv)
-				}
+			if len(proposal) < len(rv) {
+				rv = string(proposal);
+				// fmt.Print(" accepted!")
 			} else {
-				fmt.Printf(" -> not accepted for %s", barcode)
+				// fmt.Printf(" -> longer than prior solution %s", rv)
 			}
-			proposal = shift(proposal, 1)
-		  fmt.Print("\n")
-		//}
+		} else {
+			// fmt.Printf(" -> not accepted for %s", barcode)
+		}
+		proposal = shift(proposal, 1)
+		// fmt.Print("\n")
 		
 		// fmt.Print("\n")
 	}
@@ -136,11 +134,10 @@ func get_instruction(barcode string) string {
 		panic("!")
 	}
 
-	improvement := len(complex_instruction) - len(instruction)
-
-	if len(instruction) > 2 && improvement < 3 && dof > 2 {
-		fmt.Printf("B=%s; C=%s (len=%d); I=%s (len=%d); impr %d; dof %d\n", barcode, complex_instruction, len(complex_instruction), instruction, len(instruction), improvement, dof)
-	}
+	// improvement := len(complex_instruction) - len(instruction)
+	// if len(instruction) > 2 && improvement < 3 && dof > 2 {
+	// 	fmt.Printf("B=%s; C=%s (len=%d); I=%s (len=%d); impr %d; dof %d\n", barcode, complex_instruction, len(complex_instruction), instruction, len(instruction), improvement, dof)
+	// }
 
 	return instruction;
 }
