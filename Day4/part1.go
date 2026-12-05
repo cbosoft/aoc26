@@ -5,89 +5,44 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strings"
 )
 
 
-func combine(a_str, b_str string) ([]rune, error) {
-	a := []rune(a_str)
-	b := []rune(b_str)
+func combine(barcode []rune, period int) ([]rune, error) {
+	rv := make([]rune, period)
 
-	rv := make([]rune, len(a))
-	for i := range a {
-		ri := a[i]
-		var rj rune
-		if i >= len(b) {
-			rj = '?'
-		} else {
-			rj = b[i]
-		}
+	b := len(barcode)
+	r := b / period;
+	if r*period < b { r ++ }
 
-		if ri == '?' {
-			rv[i] = rj
-		} else if rj == '?' {
-			rv[i] = ri
-		} else if rj == ri {
-			rv[i] = ri
-		} else {
-			// fmt.Println("collision", a_str, b_str, i)
-			return rv, errors.New("collision!")
+	// fmt.Printf("[p=%d] r=%d %s\n", period, r, string(barcode))
+
+	for i := range period {
+		//fmt.Printf("i=%d\n", i)
+		rv[i] = '?'
+		for j := range r {
+			k := i + period*j
+			if k >= b {
+				continue
+			}
+
+			if (barcode[k] != rv[i]) && rv[i] != '?' && barcode[k] != '?' {
+				//fmt.Printf("collision! b:%c i:%c\n", barcode[k], rv[i])
+				//fmt.Printf("[p=%d] i=%d;j=%d;k=%d :: collision\n", period, i, j, k)
+				return rv, errors.New("collision")
+			}
+
+			//fmt.Printf("[p=%d] i=%d;j=%d;k=%d :: %s\n", period, i, j, k, string(rv))
+			
+			if barcode[k] != '?' {
+				rv[i] = barcode[k]
+			}
 		}
 	}
+	
 
 	return rv, nil
 }
-
-func shift(s []rune, n int) []rune {
-	runes := make([]rune, len(s))
-
-	for i, r := range s {
-		j := (i + n) % len(s)
-		runes[j] = r
-	}
-
-	return runes
-}
-
-
-func simplify(instruction, barcode string) string {
-	n := len(instruction)
-	rv := instruction
-	for i := range instruction[:n - 1] {
-		left := instruction[:i+1]
-		right := instruction[i+1:n]
-		// fmt.Printf("pivoting [%s \\ %s]", left, right);
-
-		proposal, err := combine(left, right)
-		if err != nil {
-			// fmt.Print(" collided!\n")
-			continue
-		}
-
-		// fmt.Printf(" -> %s", string(proposal))
-		if check(proposal, barcode) {
-			// this proposal works, can it be simplified?
-			proposal = []rune(simplify(string(proposal), barcode))
-
-			if len(proposal) < len(rv) {
-				rv = string(proposal);
-				// fmt.Print(" accepted!")
-			} else {
-				// fmt.Printf(" -> longer than prior solution %s", rv)
-			}
-		} else {
-			// fmt.Printf(" -> not accepted for %s", barcode)
-		}
-		proposal = shift(proposal, 1)
-		// fmt.Print("\n")
-		
-		// fmt.Print("\n")
-	}
-	// fmt.Print("\n")
-
-	return rv
-}
-
 
 func check(instruction []rune, barcode string) bool {
 	// fmt.Println(string(instruction), "vs", barcode)
@@ -108,38 +63,16 @@ func check(instruction []rune, barcode string) bool {
 
 
 func get_instruction(barcode string) string {
-	barcode = strings.TrimSpace(barcode)
-	dof := 0
-	for _, r := range barcode {
-		if r == '?' {
-			dof ++
+	brunes := []rune(barcode)
+	for i := range len(barcode)-1 {
+		period := i + 1
+		instr, err := combine(brunes, period)
+		if (err == nil) {
+			return string(instr)
 		}
 	}
 
-	var complex_instruction = barcode
-	if len(complex_instruction) < 1 {
-		complex_instruction = "?"
-	}
-	var instruction = complex_instruction
-	var intermediate = complex_instruction
-	for {
-		instruction = simplify(intermediate, barcode)
-		if instruction == intermediate {
-			break;
-		}
-		intermediate = instruction
-	}
-
-	if !check([]rune(instruction), barcode) {
-		panic("!")
-	}
-
-	// improvement := len(complex_instruction) - len(instruction)
-	// if len(instruction) > 2 && improvement < 3 && dof > 2 {
-	// 	fmt.Printf("B=%s; C=%s (len=%d); I=%s (len=%d); impr %d; dof %d\n", barcode, complex_instruction, len(complex_instruction), instruction, len(instruction), improvement, dof)
-	// }
-
-	return instruction;
+	return barcode;
 }
 
 

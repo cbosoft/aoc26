@@ -9,9 +9,7 @@ import (
 
 
 func Test_combine1(t *testing.T) {
-	left := "a?c"
-	right := "?b?"
-	c, err := combine(left, right)
+	c, err := combine([]rune("a?c?b?"), 3)
 	if err != nil {
 		t.Error("unexpected error")
 	}
@@ -24,9 +22,7 @@ func Test_combine1(t *testing.T) {
 
 
 func Test_combine2(t *testing.T) {
-	left := "a?c"
-	right := "cb?"
-	_, err := combine(left, right)
+	_, err := combine([]rune("a?ccb?"), 3)
 	if err == nil {
 		t.Error("unexpected LACK of error")
 	}
@@ -34,8 +30,8 @@ func Test_combine2(t *testing.T) {
 
 
 func Test_simplify1(t *testing.T) {
-	complex_instruction := "abcabc"
-	instruction := simplify(complex_instruction, complex_instruction)
+	barcode := "abcabc"
+	instruction := get_instruction(barcode)
 
 	if instruction != "abc" {
 		t.Error("bad simplified instruction; expected abc, got", instruction)
@@ -43,8 +39,8 @@ func Test_simplify1(t *testing.T) {
 }
 
 func Test_simplify2(t *testing.T) {
-	complex_instruction := "rgbrgbrgbr"
-	instruction := simplify(complex_instruction, complex_instruction)
+	barcode := "rgbrgbrgbr"
+	instruction := get_instruction(barcode)
 
 	if instruction != "rgb" {
 		t.Error("bad simplified instruction; expected rgb, got", instruction)
@@ -52,9 +48,9 @@ func Test_simplify2(t *testing.T) {
 }
 
 func Test_simplify3(t *testing.T) {
-	complex_instruction := "b??o?b"
+	barcode := "b??o?b"
 	correct := "bb?o"
-	instruction := simplify(complex_instruction, complex_instruction)
+	instruction := get_instruction(barcode)
 
 	if instruction != correct {
 		t.Error("bad simplified instruction; expected", correct, "got", instruction)
