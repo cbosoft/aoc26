@@ -31,7 +31,7 @@ func main() {
 		part1();
 		return;
 	case 2:
-		// part2();
+		part2();
 		return;
 	}
 
